@@ -1,14 +1,14 @@
 cask "clash-nyanpasu" do
-  version "2.0.2-alpha,71805c2"
+  version "2.0.2-alpha,62c3a17"
 
   on_arm do
-    sha256 "a89dcc02b8eb857ca710977d10d3727883837a74e50b70cab0f0306a9f4f90be"
+    sha256 "7c7eb78fef3156e5f8f1cfc1939887793444092adf449b4aa461a1f3058e6f59"
 
     url "https://github.com/libnyanpasu/clash-nyanpasu/releases/download/pre-release/Clash.Nyanpasu_#{version.csv.first}%2B#{version.csv.second}_aarch64.dmg",
         verified: "github.com/libnyanpasu/clash-nyanpasu/"
   end
   on_intel do
-    sha256 "328e185878dda81d83b3c55e00374ffdb38544af162eac2f546a9cade97d7e55"
+    sha256 "b2806e7df41df4b55e56c7629e17d5acba43d40f5d805cf51d05f3345a29b722"
 
     url "https://github.com/libnyanpasu/clash-nyanpasu/releases/download/pre-release/Clash.Nyanpasu_#{version.csv.first}%2B#{version.csv.second}_x64.dmg",
         verified: "github.com/libnyanpasu/clash-nyanpasu/"
