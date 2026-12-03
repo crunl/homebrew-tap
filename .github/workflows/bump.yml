@@ -11,7 +11,6 @@ concurrency:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   bump:
@@ -24,11 +23,33 @@ jobs:
         with:
           cask: true
 
-      # setup-homebrew usually auto-taps the current repo; keep this as a fallback.
       - name: Ensure this tap is available
         run: brew tap crunl/tap
 
-      - name: Bump outdated casks via livecheck
+      - name: Bump outdated casks and push
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
-        run: brew bump --casks --tap crunl/tap --open-pr --no-fork
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+
+          tap_dir="$(brew --repository crunl/tap)"
+
+          # Detect outdated casks via each cask's livecheck block.
+          brew livecheck --json --cask --tap crunl/tap \
+            | jq -r '.[] | select(.version.outdated) | "\(.cask) \(.version.latest)"' \
+            | while read -r cask version; do
+                echo "==> Bumping crunl/tap/$cask to $version"
+                # Rewrites version + sha256 (audit/style run as a safety net).
+                brew bump-cask-pr --write-only --version "$version" "crunl/tap/$cask"
+              done
+
+          if git -C "$tap_dir" diff --quiet; then
+            echo "No cask changes; nothing to push."
+          else
+            git -C "$tap_dir" add -A
+            git -C "$tap_dir" commit -m "chore: bump casks"
+            git -C "$tap_dir" push origin main
+            echo "Pushed cask updates."
+          fi
